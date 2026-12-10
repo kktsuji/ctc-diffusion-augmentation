@@ -1,0 +1,27 @@
+base_config: base.yaml
+family: train
+done_marker: checkpoints/final_model.pth
+path_keys: [data.synthetic_augmentation.split_file]
+splits:
+  key: data.split_file
+  template: ../../data/inhouse/splits/cv_binary_split{split}.json
+  indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+seeds:
+  key: compute.seed
+  values: [0, 1, 2, 3, 4]
+name_template: train-{arm}
+axes:
+  arm:
+    ft-head__us: {model.initialization.trainable_layers: null, training.optimizer.learning_rate: 0.001}
+    ft-full__us: {model.initialization.freeze_backbone: false, model.initialization.trainable_layers: null, training.optimizer.learning_rate: 1.0e-05}
+    ft-stage4__us: {}
+    ft-stage4__d1: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/accepted_samples.json',
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 42}
+    ft-stage4__d2: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/accepted_samples.json',
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 84}
+    ft-stage4__d3: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/accepted_samples.json',
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 168}
+    ft-stage4__d4: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/accepted_samples.json',
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 352}
+    ft-stage4__tstr: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/accepted_samples.json',
+      data.synthetic_augmentation.mode: replace_minority, data.synthetic_augmentation.replace_class: 1}

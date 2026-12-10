@@ -1,0 +1,20 @@
+base_config: base-cls-train.yaml
+family: budget-train
+done_marker: checkpoints/final_model.pth
+path_keys: [data.split_file, data.synthetic_augmentation.split_file]
+splits:
+  key: data.split_file
+  template: ../../data/bloodmnist/budget/splits/budget_n{split}.json
+  indices: [128]
+seeds:
+  key: compute.seed
+  values: [0, 1, 2, 3, 4]
+name_template: '{cell}'
+axes:
+  cell:
+    n128-train-baseline__us: {model.initialization.freeze_backbone: false, model.initialization.trainable_layers: null, training.optimizer.learning_rate: 0.001, data.synthetic_augmentation.split_file: runs/split128/adm-select/n128-adm-select/seed0/reports/accepted_samples.json}
+    n128-train-ft-layer34__us: {data.synthetic_augmentation.split_file: runs/split128/adm-select/n128-adm-select/seed0/reports/accepted_samples.json}
+    n128-train-ft-layer34__d1x: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.limit.max_samples: 109, data.synthetic_augmentation.limit.mode: max_samples,
+      data.synthetic_augmentation.split_file: runs/split128/adm-select/n128-adm-select/seed0/reports/accepted_samples.json}
+    n128-train-ft-layer34__d4x: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.limit.max_samples: 436, data.synthetic_augmentation.limit.mode: max_samples,
+      data.synthetic_augmentation.split_file: runs/split128/adm-select/n128-adm-select/seed0/reports/accepted_samples.json}

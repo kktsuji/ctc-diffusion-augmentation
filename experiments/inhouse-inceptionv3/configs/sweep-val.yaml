@@ -1,0 +1,27 @@
+base_config: base.yaml
+family: val
+done_marker: reports/evaluation_val.json
+path_keys: [evaluation.checkpoint]
+splits:
+  key: data.split_file
+  template: ../../data/inhouse/splits/cv_binary_split{split}.json
+  indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+seeds:
+  key: compute.seed
+  values: [0, 1, 2, 3, 4]
+name_template: val-{arm}
+axes:
+  arm:
+    baseline__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-baseline__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-head__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-head__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-full__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-full__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__ws: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__ws/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__d1: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__d1/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__d2: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__d2/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__d3: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__d3/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__d4: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__d4/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__none: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__none/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__focal: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__focal/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__cb: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__cb/seed{seed}/checkpoints/best_model.pth'}
+    ft-mixed67__cbfocal: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-mixed67__cbfocal/seed{seed}/checkpoints/best_model.pth'}

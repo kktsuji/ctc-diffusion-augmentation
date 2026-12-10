@@ -1,0 +1,17 @@
+experiment: sample_selection
+mode: select
+compute: {device: cuda, seed: 0}
+feature_extraction: {model: inceptionv3, batch_size: 32, image_size: 299, num_workers: 4}
+data:
+  real: {source: split_file, split_file: ../../data/inhouse/splits/cv_binary_split0.json, split: train, class_label: 1}
+  generated: {directory: runs/split0/adm-generate/generate-adm/seed0/generated}
+  label: 1
+  class_name: abnormal
+scoring: {k: 5, require_realism: false}
+selection: {mode: percentile, value: 80}
+dataset_metrics: {enabled: true}
+output:
+  subdirs: {logs: logs, reports: reports, selected: selected}
+  base_dir: null
+logging: {console_level: INFO, file_level: INFO}
+verbose: false

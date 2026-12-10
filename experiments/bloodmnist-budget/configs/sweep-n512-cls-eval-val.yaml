@@ -1,0 +1,18 @@
+base_config: base-cls-eval.yaml
+family: budget-val
+done_marker: reports/evaluation_val.json
+path_keys: [data.split_file, data.synthetic_augmentation.split_file, evaluation.checkpoint]
+splits:
+  key: data.split_file
+  template: ../../data/bloodmnist/budget/splits/budget_n{split}.json
+  indices: [512]
+seeds:
+  key: compute.seed
+  values: [0, 1, 2, 3, 4]
+name_template: '{cell}'
+axes:
+  cell:
+    n512-val-baseline__us: {evaluation.split: val, data.synthetic_augmentation.split_file: runs/split512/adm-select/n512-adm-select/seed0/reports/accepted_samples.json, evaluation.checkpoint: 'runs/split512/budget-train/n512-train-baseline__us/seed{seed}/checkpoints/best_model.pth'}
+    n512-val-ft-layer34__us: {evaluation.split: val, data.synthetic_augmentation.split_file: runs/split512/adm-select/n512-adm-select/seed0/reports/accepted_samples.json, evaluation.checkpoint: 'runs/split512/budget-train/n512-train-ft-layer34__us/seed{seed}/checkpoints/best_model.pth'}
+    n512-val-ft-layer34__d1x: {evaluation.split: val, data.synthetic_augmentation.split_file: runs/split512/adm-select/n512-adm-select/seed0/reports/accepted_samples.json, evaluation.checkpoint: 'runs/split512/budget-train/n512-train-ft-layer34__d1x/seed{seed}/checkpoints/best_model.pth'}
+    n512-val-ft-layer34__d4x: {evaluation.split: val, data.synthetic_augmentation.split_file: runs/split512/adm-select/n512-adm-select/seed0/reports/accepted_samples.json, evaluation.checkpoint: 'runs/split512/budget-train/n512-train-ft-layer34__d4x/seed{seed}/checkpoints/best_model.pth'}

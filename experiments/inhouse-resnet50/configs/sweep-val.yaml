@@ -1,0 +1,30 @@
+base_config: base.yaml
+family: val
+done_marker: reports/evaluation_val.json
+path_keys: [evaluation.checkpoint]
+splits:
+  key: data.split_file
+  template: ../../data/inhouse/splits/cv_binary_split{split}.json
+  indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+seeds:
+  key: compute.seed
+  values: [0, 1, 2, 3, 4]
+name_template: val-{arm}
+axes:
+  arm:
+    baseline__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-baseline__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__none: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__none/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__ws: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__ws/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__focal: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__focal/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__cb: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__cb/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__cbfocal: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__cbfocal/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__d1: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__d1/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__d2: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__d2/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__d3: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__d3/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__d4: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__d4/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__tstr: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__tstr/seed{seed}/checkpoints/best_model.pth'}
+    ft-head__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-head__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-full__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-full__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__aug-us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__aug-us/seed{seed}/checkpoints/best_model.pth'}
+    ft-layer4__aug-d4: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__aug-d4/seed{seed}/checkpoints/best_model.pth'}

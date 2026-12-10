@@ -1,0 +1,22 @@
+base_config: base.yaml
+family: val
+done_marker: reports/evaluation_val.json
+path_keys: [evaluation.checkpoint]
+splits:
+  key: data.split_file
+  template: ../../data/inhouse/splits/cv_binary_split{split}.json
+  indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+seeds:
+  key: compute.seed
+  values: [0, 1, 2, 3, 4]
+name_template: val-{arm}
+axes:
+  arm:
+    ft-head__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-head__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-full__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-full__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-stage4__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-stage4__us/seed{seed}/checkpoints/best_model.pth'}
+    ft-stage4__d1: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-stage4__d1/seed{seed}/checkpoints/best_model.pth'}
+    ft-stage4__d2: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-stage4__d2/seed{seed}/checkpoints/best_model.pth'}
+    ft-stage4__d3: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-stage4__d3/seed{seed}/checkpoints/best_model.pth'}
+    ft-stage4__d4: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-stage4__d4/seed{seed}/checkpoints/best_model.pth'}
+    ft-stage4__tstr: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-stage4__tstr/seed{seed}/checkpoints/best_model.pth'}

@@ -1,0 +1,34 @@
+# Ten splits of the seven-class in-house task (six normal subtypes and CTCs; supplementary result).
+# Run from the repository root: python -m src.main configs/data/inhouse-7class-splits.yaml
+experiment: data_preparation
+classes:
+  red:
+    path: data/inhouse/images/normal/red
+    label: 0
+  green:
+    path: data/inhouse/images/normal/green
+    label: 1
+  blue:
+    path: data/inhouse/images/normal/blue
+    label: 2
+  blur:
+    path: data/inhouse/images/normal/blur
+    label: 3
+  junk:
+    path: data/inhouse/images/normal/junk
+    label: 4
+  suspicious:
+    path: data/inhouse/images/normal/suspicious
+    label: 5
+  abnormal:
+    path: data/inhouse/images/abnormal
+    label: 6
+split:
+  mode: kfold
+  n_folds: 5
+  n_repeats: 2
+  repeat_seeds: [42, 43]
+  val_fraction: 0.15
+  save_dir: data/inhouse/splits-7class
+  split_file: "cv_split{index}.json"
+  force: false

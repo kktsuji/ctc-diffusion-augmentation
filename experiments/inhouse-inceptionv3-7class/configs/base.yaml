@@ -1,0 +1,61 @@
+experiment: classifier
+mode: train
+compute: {device: cuda, seed: 0}
+logging:
+  console_level: INFO
+  file_level: DEBUG
+  format: '%(asctime)s | %(name)s | %(levelname)s | %(message)s'
+  date_format: '%Y-%m-%d %H:%M:%S'
+  timezone: local
+  metrics:
+    csv: {enabled: true}
+    tensorboard: {enabled: false, flush_secs: 30, log_images: false, log_histograms: false,
+      log_graph: false}
+model:
+  architecture: {name: inceptionv3, num_classes: 7}
+  initialization:
+    pretrained: true
+    freeze_backbone: true
+    trainable_layers: [Mixed_6*, Mixed_7*]
+  regularization: {dropout: 0.5}
+  loss: {type: cross_entropy}
+data:
+  split_file: ../../data/inhouse/splits-7class/cv_split0.json
+  positive_class: 6
+  contrast_class_name: suspicious
+  loading: {batch_size: 32, num_workers: 2, pin_memory: true, shuffle_train: true,
+    drop_last: false}
+  preprocessing: {image_size: 320, crop_size: 299, normalize: imagenet}
+  augmentation:
+    horizontal_flip: true
+    rotation_degrees: 0
+    color_jitter: {enabled: false, brightness: 0.2, contrast: 0.2, saturation: 0.2,
+      hue: 0.1}
+  balancing:
+    weighted_sampler: {enabled: false, method: inverse_frequency, beta: 0.999, manual_weights: null,
+      replacement: true, num_samples: null}
+    downsampling: {enabled: false, target_ratio: 1.0}
+    upsampling: {enabled: false, target_ratio: 1.0}
+  synthetic_augmentation:
+    enabled: false
+    split_file: null
+    mode: augment
+    replace_class: null
+    limit: {mode: null, max_ratio: null, max_samples: null}
+output:
+  subdirs: {logs: logs, checkpoints: checkpoints, tensorboard: tensorboard, reports: reports}
+  base_dir: null
+training:
+  epochs: 100
+  optimizer: {type: adam, learning_rate: 0.0001, weight_decay: 0.0001, gradient_clip_norm: null}
+  scheduler: {type: cosine, T_max: auto, eta_min: 1.0e-06}
+  checkpointing: {save_frequency: 101, save_best_only: true, save_optimizer: false,
+    save_latest: false}
+  validation: {enabled: true, frequency: 1, metric: f1_macro, early_stopping_patience: null}
+  performance: {use_amp: false, use_tf32: true, cudnn_benchmark: true, compile_model: false}
+  resume: {enabled: false, checkpoint: null, reset_optimizer: false, reset_scheduler: false}
+evaluation:
+  checkpoint: null
+  split: val
+  bootstrap: {enabled: true, n_bootstrap: 10000, confidence_level: 0.95, save_predictions: true}
+verbose: false

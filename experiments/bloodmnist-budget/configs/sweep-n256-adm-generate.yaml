@@ -1,0 +1,15 @@
+base_config: base-adm-generate.yaml
+family: adm-generate
+done_marker: generated/sample_1089.png
+path_keys: [data.split_file, generation.checkpoint, model.pretrained.cache_path]
+splits:
+  key: data.split_file
+  template: ../../data/bloodmnist/budget/splits/budget_n{split}.json
+  indices: [256]
+seeds:
+  key: compute.seed
+  values: [0]
+name_template: '{cell}'
+axes:
+  cell:
+    n256-adm-generate: {generation.sampling.num_samples: 1090, model.pretrained.cache_path: ../../models/adm/64x64_diffusion.pt, generation.checkpoint: runs/split256/adm-train/n256-adm-train/seed0/checkpoints/best_model.pth}

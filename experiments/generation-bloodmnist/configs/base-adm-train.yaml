@@ -1,0 +1,55 @@
+experiment: diffusion_pretrained
+mode: train
+compute: {device: cuda, seed: 0}
+logging:
+  console_level: INFO
+  file_level: DEBUG
+  format: '%(asctime)s | %(name)s | %(levelname)s | %(message)s'
+  date_format: '%Y-%m-%d %H:%M:%S'
+  timezone: local
+  metrics:
+    csv: {enabled: true}
+    tensorboard: {enabled: true, flush_secs: 30, log_images: true, log_histograms: false, log_graph: false}
+model:
+  architecture: {image_size: 40, in_channels: 3}
+  pretrained: {source: adm_imagenet64, checkpoint_url: 'https://openaipublic.blob.core.windows.net/diffusion/jul-2021/64x64_diffusion.pt', checkpoint_path: null, cache_path: ../../models/adm/64x64_diffusion.pt}
+  diffusion: {num_timesteps: 1000, noise_schedule: cosine, sample_timestep_respacing: '250'}
+  conditioning: {type: class, num_classes: 2, class_dropout_prob: 0.1}
+  initialization: {freeze_backbone: false, trainable_layers: null}
+data:
+  split_file: ../../data/bloodmnist/splits/cv_blood_imgn_neu_split0.json
+  loading: {batch_size: 8, num_workers: 0, pin_memory: true, shuffle_train: true, drop_last: false}
+  balancing:
+    weighted_sampler: {enabled: true, method: inverse_frequency, beta: 0.999, manual_weights: null, replacement: true, num_samples: null}
+    downsampling: {enabled: false, target_ratio: 1.0}
+    upsampling: {enabled: false, target_ratio: 1.0}
+    class_weights: {enabled: false, method: inverse_frequency, beta: 0.999, manual_weights: null, normalize: true}
+  augmentation:
+    horizontal_flip: true
+    vertical_flip: true
+    rotate90: true
+    rotation_degrees: 0
+    color_jitter: {enabled: false, strength: 0.1}
+output:
+  subdirs: {logs: logs, checkpoints: checkpoints, samples: samples, generated: generated, tensorboard: tensorboard}
+  base_dir: null
+training:
+  epochs: 200
+  optimizer:
+    type: adamw
+    learning_rate: 1.0e-05
+    weight_decay: 0.0
+    betas: [0.9, 0.999]
+    gradient_clip_norm: 1.0
+  scheduler: {type: cosine, T_max: auto, eta_min: 1.0e-07}
+  ema: {enabled: true, decay: 0.9999}
+  checkpointing: {save_frequency: 1000000, save_optimizer: false, save_best_only: true, save_latest: false}
+  validation: {enabled: true, frequency: 25, metric: loss}
+  visualization: {enabled: true, num_samples: 8, guidance_scale: 3.0, log_images_interval: 25, log_denoising_interval: 25}
+  performance: {use_amp: true, use_tf32: true, cudnn_benchmark: true, compile_model: false}
+  resume: {enabled: false, checkpoint: null, reset_optimizer: false, reset_scheduler: false}
+generation:
+  checkpoint: null
+  sampling: {num_samples: 100, batch_size: 50, guidance_scale: 3.0, use_ema: true, ema_decay: 0.9999, class_selection: null}
+  output: {save_individual: true, save_grid: true, grid_nrow: 10}
+verbose: false

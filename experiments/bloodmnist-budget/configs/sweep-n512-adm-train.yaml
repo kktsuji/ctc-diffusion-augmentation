@@ -1,0 +1,15 @@
+base_config: base-adm-train.yaml
+family: adm-train
+done_marker: checkpoints/final_model.pth
+path_keys: [data.split_file, model.pretrained.cache_path]
+splits:
+  key: data.split_file
+  template: ../../data/bloodmnist/budget/splits/budget_n{split}.json
+  indices: [512]
+seeds:
+  key: compute.seed
+  values: [0]
+name_template: '{cell}'
+axes:
+  cell:
+    n512-adm-train: {training.epochs: 33, training.validation.frequency: 4, training.visualization.log_denoising_interval: 4, training.visualization.log_images_interval: 4, model.pretrained.cache_path: ../../models/adm/64x64_diffusion.pt}

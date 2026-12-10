@@ -1,0 +1,19 @@
+# Ten splits (5 folds x 2 repeats) of the BloodMNIST subset written by scripts/prepare_bloodmnist.py.
+# Run from the repository root: python -m src.main configs/data/bloodmnist-splits.yaml
+experiment: data_preparation
+classes:
+  neutrophil:
+    path: data/bloodmnist/images/neutrophil
+    label: 0
+  immature_granulocytes:
+    path: data/bloodmnist/images/immature_granulocytes
+    label: 1
+split:
+  mode: kfold
+  n_folds: 5
+  n_repeats: 2
+  repeat_seeds: [42, 43]
+  val_fraction: 0.15
+  save_dir: data/bloodmnist/splits
+  split_file: "cv_blood_imgn_neu_split{index}.json"
+  force: false

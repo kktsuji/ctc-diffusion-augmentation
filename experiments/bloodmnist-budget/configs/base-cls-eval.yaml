@@ -1,0 +1,53 @@
+experiment: classifier
+mode: evaluate
+compute: {device: cuda, seed: null}
+logging:
+  console_level: INFO
+  file_level: DEBUG
+  format: '%(asctime)s | %(name)s | %(levelname)s | %(message)s'
+  date_format: '%Y-%m-%d %H:%M:%S'
+  timezone: local
+  metrics:
+    csv: {enabled: true}
+    tensorboard: {enabled: false, flush_secs: 30, log_images: false, log_histograms: false, log_graph: false}
+model:
+  architecture: {name: resnet50, num_classes: 2}
+  initialization: {pretrained: true, freeze_backbone: false, trainable_layers: null}
+  regularization: {dropout: 0.0}
+  loss: {type: cross_entropy}
+data:
+  split_file: null
+  positive_class: 1
+  contrast_class_name: neutrophil
+  loading: {batch_size: 32, num_workers: 0, pin_memory: true, shuffle_train: true, drop_last: false}
+  preprocessing: {image_size: 256, crop_size: 224, normalize: imagenet}
+  augmentation:
+    horizontal_flip: true
+    rotation_degrees: 0
+    color_jitter: {enabled: false, brightness: 0.2, contrast: 0.2, saturation: 0.2, hue: 0.1}
+  balancing:
+    weighted_sampler: {enabled: false, method: inverse_frequency, beta: 0.999, manual_weights: null, replacement: true, num_samples: null}
+    downsampling: {enabled: false, target_ratio: 1.0}
+    upsampling: {enabled: false, target_ratio: 1.0}
+  synthetic_augmentation:
+    enabled: false
+    split_file: null
+    mode: augment
+    replace_class: null
+    limit: {mode: null, max_ratio: null, max_samples: null}
+output:
+  base_dir: null
+  subdirs: {logs: logs, checkpoints: checkpoints, tensorboard: tensorboard, reports: reports}
+training:
+  epochs: 100
+  optimizer: {type: adam, learning_rate: 0.001, weight_decay: 0.0001, gradient_clip_norm: null}
+  scheduler: {type: cosine, T_max: auto, eta_min: 1.0e-06}
+  checkpointing: {save_frequency: 10, save_best_only: true, save_optimizer: true, save_latest: true}
+  validation: {enabled: true, frequency: 1, metric: f1_1, early_stopping_patience: null}
+  performance: {use_amp: false, use_tf32: true, cudnn_benchmark: true, compile_model: false}
+  resume: {enabled: false, checkpoint: null, reset_optimizer: false, reset_scheduler: false}
+evaluation:
+  checkpoint: null
+  split: test
+  bootstrap: {enabled: true, n_bootstrap: 10000, confidence_level: 0.95, save_predictions: true}
+verbose: false

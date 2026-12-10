@@ -1,0 +1,20 @@
+# Ten splits (5 folds x 2 repeats) of the in-house binary task: CTCs (positive) against the suspicious
+# normal subtype (negative). The in-house images are not public (see README).
+# Run from the repository root: python -m src.main configs/data/inhouse-splits.yaml
+experiment: data_preparation
+classes:
+  suspicious:
+    path: data/inhouse/images/normal/suspicious
+    label: 0
+  abnormal:
+    path: data/inhouse/images/abnormal
+    label: 1
+split:
+  mode: kfold
+  n_folds: 5
+  n_repeats: 2
+  repeat_seeds: [42, 43]
+  val_fraction: 0.15
+  save_dir: data/inhouse/splits
+  split_file: "cv_binary_split{index}.json"
+  force: false
