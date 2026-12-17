@@ -26,6 +26,12 @@ Example 2: Upsampling
 >>>
 >>> balanced = upsample_dataset(dataset, target_ratio=1.0, seed=42)
 >>> print(f"Original: {len(dataset)}, Balanced: {len(balanced)}")
+
+Example 3: Adding a fixed number of duplicates of the smallest class
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+>>> from src.utils.data.balancing import upsample_minority_by
+>>>
+>>> enlarged = upsample_minority_by(dataset, add_samples=42, seed=42)
 """
 
 import logging
@@ -238,4 +244,67 @@ def upsample_dataset(
             f"{len(class_counts)} classes)"
         )
 
+    return Subset(dataset, all_indices)
+
+
+def upsample_minority_by(
+    dataset: BaseDataset,
+    add_samples: int,
+    seed: int = 0,
+) -> Subset:
+    """Add a fixed number of duplicated samples of the smallest class.
+
+    Every original index is kept, then ``add_samples`` indices of the smallest
+    class are drawn with replacement and appended. Unlike ``upsample_dataset``
+    (which fills classes up to a ratio of the largest class), the number of
+    added samples is fixed, so a duplication control can add exactly as many
+    positives as a synthetic-augmentation condition adds synthetic ones.
+
+    Args:
+        dataset: Dataset with `targets` attribute
+        add_samples: Number of duplicated samples to add (positive integer)
+        seed: Seed for local random generator
+
+    Returns:
+        torch.utils.data.Subset with the added duplicates after all originals
+
+    Raises:
+        ValueError: If the dataset is empty, ``add_samples`` is not a positive
+            integer, or several classes share the smallest count
+        AttributeError: If dataset doesn't have a targets attribute
+    """
+    if not hasattr(dataset, "targets"):
+        raise AttributeError(
+            f"Dataset {type(dataset).__name__} does not have 'targets' attribute"
+        )
+    targets: List[int] = getattr(dataset, "targets")
+    if not targets:
+        raise ValueError("Dataset has no samples")
+    if (
+        isinstance(add_samples, bool)
+        or not isinstance(add_samples, int)
+        or add_samples < 1
+    ):
+        raise ValueError(f"add_samples must be a positive integer, got {add_samples}")
+
+    class_counts: Dict[int, int] = Counter(targets)
+    min_count = min(class_counts.values())
+    smallest = sorted(c for c, n in class_counts.items() if n == min_count)
+    if len(smallest) > 1:
+        raise ValueError(
+            f"add_samples needs a single smallest class, but classes {smallest} "
+            f"all have {min_count} samples"
+        )
+    minority = smallest[0]
+    indices = [i for i, t in enumerate(targets) if t == minority]
+
+    generator = torch.Generator()
+    generator.manual_seed(seed)
+    picks = torch.randint(0, len(indices), (add_samples,), generator=generator)
+    all_indices: List[int] = list(range(len(targets)))
+    all_indices.extend(indices[i] for i in picks.tolist())
+    _logger.info(
+        f"Upsampling class {minority} by {add_samples} duplicated samples "
+        f"({min_count} -> {min_count + add_samples}; {len(all_indices)} samples)"
+    )
     return Subset(dataset, all_indices)

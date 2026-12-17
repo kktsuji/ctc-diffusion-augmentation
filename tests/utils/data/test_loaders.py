@@ -355,6 +355,99 @@ def test_create_train_loader_upsampling_unit(tmp_path):
 
 
 @pytest.mark.unit
+def test_create_train_loader_upsampling_add_samples_unit(tmp_path):
+    """upsampling.add_samples adds exactly that many minority duplicates."""
+    from torchvision import transforms
+
+    class_names = ["0.Class0", "1.Class1"]
+    train_entries = []
+    images_dir = tmp_path / "images"
+    for idx, (class_name, count) in enumerate(zip(class_names, [6, 2])):
+        class_dir = images_dir / class_name
+        class_dir.mkdir(parents=True, exist_ok=True)
+        for i in range(count):
+            img_path = class_dir / f"train_{i}.jpg"
+            Image.fromarray(
+                np.random.randint(0, 255, (32, 32, 3), dtype=np.uint8)
+            ).save(img_path)
+            train_entries.append({"path": str(img_path), "label": idx})
+    split_file = tmp_path / "split.json"
+    split_file.write_text(
+        json.dumps(
+            {
+                "metadata": {"classes": {n: i for i, n in enumerate(class_names)}},
+                "train": train_entries,
+                "val": [],
+            }
+        )
+    )
+    transform = transforms.Compose(
+        [transforms.Resize(16), transforms.CenterCrop(16), transforms.ToTensor()]
+    )
+    loader = create_train_loader(
+        split_file=str(split_file),
+        batch_size=2,
+        transform=transform,
+        num_workers=0,
+        balancing_config={
+            "weighted_sampler": {"enabled": False},
+            "downsampling": {"enabled": False},
+            "upsampling": {"enabled": True, "target_ratio": None, "add_samples": 7},
+        },
+        seed=42,
+    )
+    dataset = loader.dataset
+    assert len(dataset) == 15  # type: ignore[arg-type]  # 6 + 2 + 7
+    labels = [dataset.dataset.targets[i] for i in dataset.indices]  # type: ignore[attr-defined]
+    assert labels.count(1) == 9 and labels.count(0) == 6
+
+
+@pytest.mark.unit
+def test_create_train_loader_upsampling_add_samples_disabled_unit(tmp_path):
+    """add_samples does nothing while upsampling is disabled."""
+    from torchvision import transforms
+
+    class_names = ["0.Class0", "1.Class1"]
+    train_entries = []
+    images_dir = tmp_path / "images"
+    for idx, (class_name, count) in enumerate(zip(class_names, [6, 2])):
+        class_dir = images_dir / class_name
+        class_dir.mkdir(parents=True, exist_ok=True)
+        for i in range(count):
+            img_path = class_dir / f"train_{i}.jpg"
+            Image.fromarray(
+                np.random.randint(0, 255, (32, 32, 3), dtype=np.uint8)
+            ).save(img_path)
+            train_entries.append({"path": str(img_path), "label": idx})
+    split_file = tmp_path / "split.json"
+    split_file.write_text(
+        json.dumps(
+            {
+                "metadata": {"classes": {n: i for i, n in enumerate(class_names)}},
+                "train": train_entries,
+                "val": [],
+            }
+        )
+    )
+    transform = transforms.Compose(
+        [transforms.Resize(16), transforms.CenterCrop(16), transforms.ToTensor()]
+    )
+    loader = create_train_loader(
+        split_file=str(split_file),
+        batch_size=2,
+        transform=transform,
+        num_workers=0,
+        balancing_config={
+            "weighted_sampler": {"enabled": False},
+            "downsampling": {"enabled": False},
+            "upsampling": {"enabled": False, "target_ratio": None, "add_samples": 7},
+        },
+        seed=42,
+    )
+    assert len(loader.dataset) == 8  # type: ignore[arg-type]  # 6 + 2, nothing added
+
+
+@pytest.mark.unit
 def test_create_augmented_train_loader_basic(tmp_path):
     """Test create_augmented_train_loader combines real and synthetic datasets."""
     from torchvision import transforms

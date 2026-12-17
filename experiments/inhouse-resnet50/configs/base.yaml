@@ -37,7 +37,7 @@ data:
     weighted_sampler: {enabled: false, method: inverse_frequency, beta: 0.999, manual_weights: null,
       replacement: true, num_samples: null}
     downsampling: {enabled: false, target_ratio: 1.0}
-    upsampling: {enabled: true, target_ratio: 1.0}
+    upsampling: {enabled: true, target_ratio: 1.0, add_samples: null}
   synthetic_augmentation:
     enabled: false
     split_file: null

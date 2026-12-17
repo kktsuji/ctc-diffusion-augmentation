@@ -138,7 +138,7 @@ def resolve_positive_class(
 # corresponds to the `--data.synthetic_augmentation.limit.max_samples` value the
 # classifier was launched with for that dose (d0/baseline adds nothing). Keep
 # this in sync with the max_samples values used to run the dose-response sweep.
-DOSE_ADDED = {"d0": 0, "d1": 42, "d2": 84, "d3": 168, "d4": 352}
+DOSE_ADDED = {"d0": 0, "d1": 36, "d2": 72, "d3": 144, "d4": 300}
 
 
 def _parse_experiment_name(exp_name: str) -> Dict[str, str]:

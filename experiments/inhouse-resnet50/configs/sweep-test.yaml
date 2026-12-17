@@ -23,6 +23,9 @@ axes:
     ft-layer4__d2: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__d2/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
     ft-layer4__d3: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__d3/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
     ft-layer4__d4: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__d4/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
+    ft-layer4__usadd-d1: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__usadd-d1/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
+    ft-layer4__usadd-d2: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__usadd-d2/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
+    ft-layer4__usadd-d3: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__usadd-d3/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
     ft-layer4__tstr: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__tstr/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
     ft-head__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-head__us/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
     ft-full__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-full__us/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}

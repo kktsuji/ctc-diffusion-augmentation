@@ -7,7 +7,11 @@ for handling imbalanced datasets.
 import pytest
 import torch
 
-from src.utils.data.balancing import downsample_dataset, upsample_dataset
+from src.utils.data.balancing import (
+    downsample_dataset,
+    upsample_dataset,
+    upsample_minority_by,
+)
 from src.utils.data.datasets import BaseDataset
 
 # =============================================================================
@@ -353,3 +357,69 @@ class TestMultiClassBalancing:
             downsample_dataset(dataset, target_ratio=True, seed=42)  # type: ignore[arg-type]
         with pytest.raises(ValueError, match=r"target_ratio must be a number in"):
             upsample_dataset(dataset, target_ratio=True, seed=42)  # type: ignore[arg-type]
+
+
+@pytest.mark.unit
+class TestUpsampleMinorityBy:
+    """Test upsample_minority_by (a fixed number of duplicated minority samples)."""
+
+    def _counts(self, dataset, subset):
+        counts = {}
+        for idx in subset.indices:
+            label = dataset.targets[idx]
+            counts[label] = counts.get(label, 0) + 1
+        return counts
+
+    def test_adds_exact_number_to_smallest_class(self):
+        dataset = MockImbalancedDataset({0: 100, 1: 20})
+        subset = upsample_minority_by(dataset, add_samples=42, seed=0)
+        assert self._counts(dataset, subset) == {0: 100, 1: 62}
+        assert len(subset) == 162
+
+    def test_may_exceed_largest_class(self):
+        # Unlike target_ratio, the minority can end up larger than the majority.
+        dataset = MockImbalancedDataset({0: 30, 1: 10})
+        subset = upsample_minority_by(dataset, add_samples=35, seed=0)
+        assert self._counts(dataset, subset) == {0: 30, 1: 45}
+
+    def test_originals_first_then_minority_duplicates(self):
+        dataset = MockImbalancedDataset({0: 10, 1: 4})
+        subset = upsample_minority_by(dataset, add_samples=6, seed=3)
+        assert list(subset.indices[:14]) == list(range(14))
+        assert all(dataset.targets[i] == 1 for i in subset.indices[14:])
+
+    def test_reproducible_and_seed_dependent(self):
+        dataset = MockImbalancedDataset({0: 50, 1: 10})
+        a = upsample_minority_by(dataset, add_samples=20, seed=1).indices
+        b = upsample_minority_by(dataset, add_samples=20, seed=1).indices
+        c = upsample_minority_by(dataset, add_samples=20, seed=2).indices
+        assert list(a) == list(b)
+        assert list(a) != list(c)
+
+    def test_does_not_touch_global_rng(self):
+        dataset = MockImbalancedDataset({0: 50, 1: 10})
+        torch.manual_seed(0)
+        expected = torch.rand(1)
+        torch.manual_seed(0)
+        upsample_minority_by(dataset, add_samples=5, seed=9)
+        assert torch.equal(torch.rand(1), expected)
+
+    @pytest.mark.parametrize("bad", [0, -1, 1.5, True, None])
+    def test_invalid_add_samples_rejected(self, bad):
+        dataset = MockImbalancedDataset({0: 10, 1: 4})
+        with pytest.raises(ValueError, match="add_samples must be a positive integer"):
+            upsample_minority_by(dataset, add_samples=bad, seed=0)  # type: ignore[arg-type]
+
+    def test_tied_smallest_classes_rejected(self):
+        dataset = MockImbalancedDataset({0: 10, 1: 4, 2: 4})
+        with pytest.raises(ValueError, match="single smallest class"):
+            upsample_minority_by(dataset, add_samples=2, seed=0)
+
+    def test_empty_dataset_rejected(self):
+        dataset = MockImbalancedDataset({})
+        with pytest.raises(ValueError, match="no samples"):
+            upsample_minority_by(dataset, add_samples=2, seed=0)
+
+    def test_missing_targets_rejected(self):
+        with pytest.raises(AttributeError, match="targets"):
+            upsample_minority_by(object(), add_samples=2, seed=0)  # type: ignore[arg-type]

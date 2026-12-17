@@ -1,4 +1,4 @@
-"""Paired comparisons of the paper (Table 2, Supplementary Table S2, Figs. 2-4) from the finished runs.
+"""Paired comparisons of the paper (Table 2, Supplementary Tables S2 to S5, Figs. 2, 4 and 5) from the finished runs.
 
 Reads experiments/<experiment>/runs/split{N}/test/<arm>/seed{S}/reports/{evaluation.json,predictions_test.npz}.
 The split is the unit: the five seeds are averaged per split. For each comparison (treatment - reference,
@@ -8,11 +8,14 @@ variance x (1/n + n_test/n_train), with n_test/n_train = test / (train + val) av
 For PR-AUC it adds TOST at margins 0.01, 0.02 (primary), and 0.03.
 
 Outputs (under --out, default results/):
-  equivalence.csv    families C1 (synthetic vs upsampling at the same depth), C4 (synthetic vs each class
-                     balancing method at the same depth), and B (strong augmentation, in-house ResNet50)
+  equivalence.csv    families C1 (synthetic vs upsampling at the same depth), C1m (synthetic vs upsampling that
+                     adds as many duplicated positives as the synthetic amount, ResNet50, d1 to d3; d4 against
+                     upsampling to balance), C4 (synthetic vs each class balancing method at the same depth),
+                     and B (strong augmentation, in-house ResNet50)
   decomposition.csv  claim 1: synthetic - upsampling; claim 2: synthetic - no balancing and synthetic -
                      full fine-tuning baseline, with their balancing / depth terms; claim 3: head only and
-                     all layers - reference depth (Figs. 2-4 read this file)
+                     all layers - reference depth, and all layers (lr 1e-5) - the full fine-tuning baseline
+                     (lr 1e-3) (Figs. 2, 4 and 5 read this file)
   arm_means.csv      split-level mean of every arm and metric (e.g., the classifiers trained with synthetic
                      positives only, arm *__tstr)
 
@@ -46,11 +49,13 @@ SPLIT_FILES = {
 FAMILY = "test"
 
 
-def cell(exp: str, data: str, depth: str, extra: dict) -> dict:
+def cell(exp: str, data: str, depth: str, extra: dict, matched: bool = False) -> dict:
     a = lambda arm: (exp, arm)  # noqa: E731
     return {
         "data": data,
         "synth": {d: a(f"{depth}__{d}") for d in DOSES},
+        # upsampling by the same number of duplicated positives (d1-d3; d4 balances the classes)
+        "matched": {d: a(f"{depth}__usadd-{d}") for d in DOSES[:3]} if matched else {},
         "oneliners": {
             "upsampling": a(f"{depth}__us"),
             "weighted sampler": a(f"{depth}__ws"),
@@ -76,7 +81,7 @@ def std_extra(depth: str) -> dict:
 
 CELLS = {
     "inhouse-rn50": cell(
-        "inhouse-resnet50", "inhouse", "ft-layer4", std_extra("ft-layer4")
+        "inhouse-resnet50", "inhouse", "ft-layer4", std_extra("ft-layer4"), True
     ),
     "inhouse-incv3": cell(
         "inhouse-inceptionv3", "inhouse", "ft-mixed67", std_extra("ft-mixed67")
@@ -85,7 +90,7 @@ CELLS = {
         "bloodmnist-inceptionv3", "blood", "ft-mixed67", std_extra("ft-mixed67")
     ),
     "blood-rn50": cell(
-        "bloodmnist-resnet50", "blood", "ft-layer34", std_extra("ft-layer34")
+        "bloodmnist-resnet50", "blood", "ft-layer34", std_extra("ft-layer34"), True
     ),
     "inhouse-swin_t": {
         "data": "inhouse",
@@ -230,6 +235,25 @@ def equivalence(R: Runs, rho: dict) -> pd.DataFrame:
                                 treatment=dose,
                             )
                         )
+    for name, c in CELLS.items():
+        if not c.get("matched"):
+            continue
+        for dose, syn in c["synth"].items():
+            ref = c["matched"].get(dose, c["oneliners"]["upsampling"])
+            for m in METRICS:
+                rows.append(
+                    stats_row(
+                        R.values(ref, m),
+                        R.values(syn, m),
+                        rho[c["data"]],
+                        m,
+                        family="C1m",
+                        cell=name,
+                        data=c["data"],
+                        reference="same amount",
+                        treatment=dose,
+                    )
+                )
     for table, (t, ref) in B_TABLES.items():
         for m in METRICS:
             rows.append(
@@ -320,6 +344,18 @@ def decomposition(R: Runs, rho: dict) -> pd.DataFrame:
                         **meta,
                         claim=3,
                         contrast=f"{arm} - us",
+                        dose="",
+                    )
+                )
+            if "base" in arms:  # the learning rate alone: all layers at 1e-5 vs 1e-3
+                rows.append(
+                    row(
+                        arms["full"],
+                        arms["base"],
+                        rh,
+                        **meta,
+                        claim=3,
+                        contrast="full - base",
                         dose="",
                     )
                 )

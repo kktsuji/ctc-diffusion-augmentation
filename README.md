@@ -15,17 +15,17 @@ The study fine-tunes a pretrained diffusion model (ADM, ImageNet 64 x 64) on the
 | `scripts/prepare_bloodmnist*.py`, `configs/data/` | Data preparation.                                                                      |
 | `scripts/build_pool.py`                           | Turns a sample selection into the pool of synthetic images the classifiers read.       |
 
-| Experiment                                                                                 | Paper                                                                                |
-| ------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| `generation-inhouse`, `generation-bloodmnist`                                              | Diffusion model fine-tuning, generation (500 images per split), selection (best 80%) |
-| `inhouse-resnet50`, `inhouse-inceptionv3`, `bloodmnist-resnet50`, `bloodmnist-inceptionv3` | Main results: Figs. 2 to 4, Table 2, Supplementary Table S2                          |
-| `inhouse-swin-t`                                                                           | Swin-T in Figs. 2 and 4                                                              |
-| `inhouse-resnet50` (arms `ft-layer4__aug-*`)                                               | Strong augmentation                                                                  |
-| `*__tstr` arms                                                                             | Classifiers whose only positive training images are synthetic                        |
-| `inhouse-inceptionv3-7class`                                                               | Seven-class task (supplement)                                                        |
-| `bloodmnist-budget`                                                                        | Number of real images, N = 64 to 512 (Supplementary Table S3)                        |
+| Experiment                                                                                 | Paper                                                                                  |
+| ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `generation-inhouse`, `generation-bloodmnist`                                              | Diffusion model fine-tuning, generation (500 images per split), selection (best 80%)   |
+| `inhouse-resnet50`, `inhouse-inceptionv3`, `bloodmnist-resnet50`, `bloodmnist-inceptionv3` | Main results: Figs. 2, 4 and 5, Table 2, Supplementary Tables S2 to S5                 |
+| `inhouse-swin-t`                                                                           | Swin-T in Figs. 2 and 5                                                                |
+| `inhouse-resnet50`, `bloodmnist-resnet50` (arms `*__usadd-d1` to `*__usadd-d3`)            | Upsampling that adds as many duplicated positive images as d1 to d3 add synthetic ones |
+| `inhouse-resnet50` (arms `ft-layer4__aug-*`)                                               | Strong augmentation                                                                    |
+| `*__tstr` arms                                                                             | Classifiers whose only positive training images are synthetic                          |
+| `bloodmnist-budget`                                                                        | Number of real images, N = 64 to 512 (Supplementary Table S6)                          |
 
-Arm names give the transfer depth and the class balancing or synthetic condition. For example, `ft-layer4__us` trains layer4 of ResNet50 with upsampling, and `ft-layer4__d2` adds synthetic images at the second amount. `baseline__us` is full fine-tuning at a learning rate of 1e-3. `ft-head__us` trains only the head (learning rate 1e-3), and `ft-full__us` trains all layers (1e-5). The reference depth uses 1e-4.
+Arm names give the transfer depth and the class balancing or synthetic condition. For example, `ft-layer4__us` trains layer4 of ResNet50 with upsampling, and `ft-layer4__d2` adds synthetic images at the second amount: d1 to d4 add the best 36, 72, 144 and 300 pool images, about 0.5, 1 and 2 times the 71 or 72 real positive training images, and the amount that balances the two classes. The synthetic arms use no other class balancing. `ft-layer4__usadd-d2` instead adds 72 duplicated real positive images (`data.balancing.upsampling.add_samples`). `baseline__us` is full fine-tuning at a learning rate of 1e-3. `ft-head__us` trains only the head (learning rate 1e-3), and `ft-full__us` trains all layers (1e-5). The reference depth uses 1e-4.
 
 ## Setup
 
@@ -47,7 +47,7 @@ python -m src.main configs/data/bloodmnist-splits.yaml    # 10 split files
 python -m scripts.prepare_bloodmnist_budget               # data of the budget experiment
 ```
 
-**In-house images** cannot be shared (see the data availability statement of the paper). With your own images in the same layout (`data/inhouse/images/abnormal/` and `data/inhouse/images/normal/<subtype>/`), `configs/data/inhouse-splits.yaml` and `configs/data/inhouse-7class-splits.yaml` write the split files.
+**In-house images** cannot be shared (see the data availability statement of the paper). With your own images in the same layout (`data/inhouse/images/abnormal/` and `data/inhouse/images/normal/<subtype>/`), `configs/data/inhouse-splits.yaml` writes the split files.
 
 ## Running
 
@@ -67,8 +67,6 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
    done
    ```
 
-   The seven-class task also needs `sweep-adm-select-7class.yaml` of `generation-inhouse`. Its pools go to `pools-7class/split$n/`, from `runs/split$n/adm-select-7class/select-7class-adm/seed0/reports/`.
-
 2. Train and evaluate the classifiers:
 
    ```bash
@@ -77,7 +75,7 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
    done
    ```
 
-   `--only ARM` restricts a sweep to the arms whose name contains `ARM`.
+   `--only ARM` restricts a sweep to the arms whose name contains `ARM`. `sweep-val.yaml` scores the validation set. The results of the paper do not use it, and the arms with the synthetic amounts d1 to d4 and `*__usadd-*` have no validation run.
 
 3. For the budget experiment, run its sweeps per level N (64, 128, 256, 512) in the order `adm-train`, `adm-generate`, `adm-select`, then the pool, then `cls-train`, `cls-eval-test`, `cls-eval-val`. The pool replaces the selection file in place (the original is kept as `accepted_samples.raw.json`):
 
@@ -91,11 +89,10 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
 4. Analyses (results go to `results/`):
 
    ```bash
-   python -m scripts.analysis.comparisons    # equivalence.csv (Table 2, S2), decomposition.csv, arm_means.csv
-   python -m scripts.analysis.figures        # Figs. 2 to 4 from decomposition.csv
-   python -m scripts.analysis.novelty        # distances of the synthetic images, example figure
-   python -m scripts.analysis.seven_class    # seven-class task
-   python -m scripts.analysis.budget_trend   # Supplementary Table S3
+   python -m scripts.analysis.comparisons    # equivalence.csv (Table 2, S2, S3), decomposition.csv (S5), arm_means.csv (S4)
+   python -m scripts.analysis.figures        # Figs. 2, 4 and 5 from decomposition.csv
+   python -m scripts.analysis.novelty        # distances of the synthetic images, Fig. 3
+   python -m scripts.analysis.budget_trend   # Supplementary Table S6
    ```
 
 ## Reproducibility
@@ -103,7 +100,7 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
 - The configs in `experiments/` expand to the configs of the runs reported in the paper, for every arm, split and seed. Only the paths differ.
 - On the original runs, the analysis scripts give the numbers and figures of the paper exactly.
 - Rerunning this repository with the pinned software gives the same BloodMNIST images and split files. ResNet50 training is bit-identical to the runs of the paper. Two parts are not bit-reproducible, because of mixed precision and nondeterministic cuDNN kernels. The first is the diffusion model training: a rerun of the BloodMNIST generator for one split kept 398 of the 400 pool images. The second is InceptionV3 when its Mixed blocks are trained: the results are close but not identical.
-- The in-house pool of the paper came from an earlier run of the same generation procedure. A new run gives a different pool. The paper repeats the in-house ResNet50 experiments with such a regenerated pool, and the conclusions do not change (Supplementary Table S1). The seven-class pool is a selection from the same earlier images.
+- The in-house pool of the paper came from an earlier run of the same generation procedure. A new run gives a different pool. The paper repeats the in-house ResNet50 experiments with such a regenerated pool, and the conclusions do not change (Supplementary Table S1). Running `generation-inhouse` gives such a regenerated pool, so the arms `ft-layer4__d1` to `ft-layer4__d4` of `inhouse-resnet50` then repeat that experiment.
 
 ## License
 

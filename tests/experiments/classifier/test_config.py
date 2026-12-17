@@ -1369,6 +1369,85 @@ class TestValidateBalancingSection:
         # is required.
         validate_balancing_section({"weighted_sampler": {"enabled": False}})
 
+    def test_upsampling_add_samples_passes(self):
+        validate_balancing_section(
+            {"upsampling": {"enabled": True, "target_ratio": None, "add_samples": 42}}
+        )
+
+    def test_upsampling_add_samples_null_keeps_target_ratio(self):
+        validate_balancing_section(
+            {"upsampling": {"enabled": True, "target_ratio": 1.0, "add_samples": None}}
+        )
+
+    @pytest.mark.parametrize("bad", [0, -3, 2.5, True, "42"])
+    def test_upsampling_add_samples_invalid_rejected(self, bad):
+        with pytest.raises(ValueError, match="add_samples must be a positive integer"):
+            validate_balancing_section(
+                {
+                    "upsampling": {
+                        "enabled": True,
+                        "target_ratio": None,
+                        "add_samples": bad,
+                    }
+                }
+            )
+
+    def test_upsampling_add_samples_excludes_target_ratio(self):
+        with pytest.raises(ValueError, match="either target_ratio or add_samples"):
+            validate_balancing_section(
+                {
+                    "upsampling": {
+                        "enabled": True,
+                        "target_ratio": 1.0,
+                        "add_samples": 42,
+                    }
+                }
+            )
+
+    def test_enabled_upsampling_with_both_null_rejected(self):
+        # The loader would call upsample_dataset(target_ratio=None) and fail at train time.
+        with pytest.raises(ValueError, match="target_ratio null and no add_samples"):
+            validate_balancing_section(
+                {
+                    "upsampling": {
+                        "enabled": True,
+                        "target_ratio": None,
+                        "add_samples": None,
+                    }
+                }
+            )
+
+    def test_enabled_downsampling_with_null_target_ratio_rejected(self):
+        with pytest.raises(
+            ValueError, match="downsampling is enabled with target_ratio null"
+        ):
+            validate_balancing_section(
+                {"downsampling": {"enabled": True, "target_ratio": None}}
+            )
+
+    def test_disabled_section_with_null_target_ratio_ok(self):
+        validate_balancing_section(
+            {
+                "upsampling": {
+                    "enabled": False,
+                    "target_ratio": None,
+                    "add_samples": None,
+                }
+            }
+        )
+
+    def test_enabled_section_without_target_ratio_key_ok(self):
+        # An absent key keeps the loader default of 1.0, as before.
+        validate_balancing_section({"upsampling": {"enabled": True}})
+
+    def test_add_samples_not_allowed_for_downsampling(self):
+        with pytest.raises(
+            ValueError, match="Unexpected data.balancing.downsampling keys"
+        ):
+            validate_balancing_section(
+                {"downsampling": {"enabled": True, "add_samples": 4}}
+            )
+
     def test_target_ratio_bool_rejected(self):
         with pytest.raises(ValueError, match="target_ratio must be a positive"):
             validate_balancing_section(

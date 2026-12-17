@@ -1,9 +1,9 @@
-"""Figs. 2-4 of the paper from results/decomposition.csv (scripts/analysis/comparisons.py).
+"""Figs. 2, 4 and 5 of the paper from results/decomposition.csv (scripts/analysis/comparisons.py).
 
     python -m scripts.analysis.figures [--width single|double] [--csv results/decomposition.csv] [--out results/figures]
 
 All values are differences in the split-level mean with the corrected resampled t CI (Nadeau and Bengio).
-Fig. 2 = c1, Fig. 3 = comp, Fig. 4 = depth.
+Fig. 2 = c1, Fig. 4 = comp, Fig. 5 = depth.
 """
 
 import argparse
@@ -130,7 +130,7 @@ def fig_c1(d, width):
     reference_lines(ax, [MARGIN])
     ax.set_ylim(y - 1.0, -1.6)
     ax.text(
-        MARGIN, -1.6, "margin 0.02", ha="center", va="bottom", fontsize=6.5, color=TEXT2
+        MARGIN, -1.6, "margin 0.02 ", ha="right", va="bottom", fontsize=6.5, color=TEXT2
     )
     ax.set_xlabel("Synthetic − upsampling at the same depth (PR-AUC)")
     handles = [
@@ -157,13 +157,13 @@ def fig_comp(d, width):
         (
             "us - base",
             None,
-            "Upsampling − baseline\n(depth and learning rate)",
+            "Upsampling − baseline\n(baseline term)",
             ORANGE,
             "s",
         ),
-        ("synth - us", "d4", "Synthetic − upsampling\n(synthetic images)", AQUA, "D"),
+        ("synth - us", "d4", "Synthetic − upsampling\n(synthetic term)", AQUA, "D"),
     ]
-    metrics = [("pr_auc", "PR-AUC"), ("recall_1", "Recall")]
+    metrics = [("pr_auc", "PR-AUC"), ("f1_1", "F1")]
     fig, axes = plt.subplots(1, 2, figsize=(WIDTH_IN["double"], 2.9), sharey=True)
     for ax, (metric, mname) in zip(axes, metrics):
         y, ticks = 0, []

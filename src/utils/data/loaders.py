@@ -17,7 +17,11 @@ import torch
 from torch.utils.data import ConcatDataset, DataLoader, Subset
 from torchvision import transforms
 
-from src.utils.data.balancing import downsample_dataset, upsample_dataset
+from src.utils.data.balancing import (
+    downsample_dataset,
+    upsample_dataset,
+    upsample_minority_by,
+)
 from src.utils.data.datasets import SplitFileDataset
 from src.utils.data.samplers import compute_weights_from_config, create_weighted_sampler
 
@@ -128,6 +132,14 @@ def create_train_loader(
             dataset_to_use = downsample_dataset(
                 train_dataset,
                 target_ratio=ds_config.get("target_ratio", 1.0),
+                seed=seed if seed is not None else 0,
+            )
+
+        elif us_config.get("enabled") and us_config.get("add_samples") is not None:
+            _logger.info("Applying upsampling balancing strategy (fixed count)")
+            dataset_to_use = upsample_minority_by(
+                train_dataset,
+                add_samples=us_config["add_samples"],
                 seed=seed if seed is not None else 0,
             )
 

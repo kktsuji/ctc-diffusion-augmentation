@@ -22,10 +22,13 @@ axes:
     ft-layer34__cb: {model.loss.type: class_balanced, model.loss.beta: 0.999, model.loss.base: cross_entropy, data.balancing.upsampling.enabled: false}
     ft-layer34__cbfocal: {model.loss.type: class_balanced, model.loss.beta: 0.999, model.loss.base: focal, model.loss.gamma: 2.0, data.balancing.upsampling.enabled: false}
     ft-layer34__d1: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-bloodmnist/pools/split{split}/accepted_samples.json',
-      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 42}
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 36}
     ft-layer34__d2: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-bloodmnist/pools/split{split}/accepted_samples.json',
-      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 84}
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 72}
     ft-layer34__d3: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-bloodmnist/pools/split{split}/accepted_samples.json',
-      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 168}
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 144}
     ft-layer34__d4: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-bloodmnist/pools/split{split}/accepted_samples.json',
-      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 352}
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 300}
+    ft-layer34__usadd-d1: {data.balancing.upsampling.target_ratio: null, data.balancing.upsampling.add_samples: 36}
+    ft-layer34__usadd-d2: {data.balancing.upsampling.target_ratio: null, data.balancing.upsampling.add_samples: 72}
+    ft-layer34__usadd-d3: {data.balancing.upsampling.target_ratio: null, data.balancing.upsampling.add_samples: 144}

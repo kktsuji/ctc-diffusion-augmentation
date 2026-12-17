@@ -1,4 +1,4 @@
-"""How close are the synthetic images to the real training images? (pool novelty, Fig. 1 and Section 3.2)
+"""How close are the synthetic images to the real training images? (pool novelty, Fig. 3 and Section 4.1)
 
 For each dataset and split, in the InceptionV3 (ImageNet) feature space used by the sample selection:
   syn  = distance from each pool image to its nearest real positive training image
@@ -158,7 +158,7 @@ def main() -> None:
                     "syn_median": np.median(d_syn),
                     "test_median": np.median(d_te),
                     "loo_median": np.median(d_loo),
-                    "syn_best352_median": np.median(d_syn[:352]),
+                    "syn_best300_median": np.median(d_syn[:300]),
                     "frac_syn_below_test_min": float((d_syn < d_te.min()).mean()),
                     "frac_syn_below_test_p10": float(
                         (d_syn < np.percentile(d_te, 10)).mean()
@@ -188,7 +188,7 @@ def main() -> None:
         "syn_median",
         "test_median",
         "loo_median",
-        "syn_best352_median",
+        "syn_best300_median",
         "frac_syn_below_test_min",
         "frac_syn_below_test_p10",
     ]
