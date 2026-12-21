@@ -26,7 +26,9 @@ data:
     class_weights: {enabled: false, method: inverse_frequency, beta: 0.999, manual_weights: null, normalize: true}
   augmentation:
     horizontal_flip: true
-    rotation_degrees: 15
+    vertical_flip: true
+    rotate90: true
+    rotation_degrees: 0
     color_jitter: {enabled: false, strength: 0.1}
 output:
   base_dir: null

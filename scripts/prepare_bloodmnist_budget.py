@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the BloodMNIST data of the budget sweep (Supplementary Table S3): nested splits per level and one fixed test set.
+"""Build the BloodMNIST data of the budget sweep (Supplementary Table S5): nested splits per level and one fixed test set.
 
 Does "synthetic images do not outperform upsampling" still hold when the number of real images grows?
 At every level N, the generator and the classifier are trained on the same real images.
