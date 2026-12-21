@@ -75,7 +75,7 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
    done
    ```
 
-   `--only ARM` restricts a sweep to the arms whose name contains `ARM`. `sweep-val.yaml` scores the validation set. The results of the paper do not use it, and the arms with the synthetic amounts d1 to d4 and `*__usadd-*` have no validation run.
+   `--only ARM` restricts a sweep to the arms whose name contains `ARM`. `sweep-val.yaml` scores the validation set. The results of the paper do not use it, and the arms with synthetic images (d1 to d4, `*__aug-d4`, `*__tstr`) and `*__usadd-*` have no validation run.
 
 3. For the budget experiment, run its sweeps per level N (64, 128, 256, 512) in the order `adm-train`, `adm-generate`, `adm-select`, then the pool, then `cls-train`, `cls-eval-test`, `cls-eval-val`. The pool replaces the selection file in place (the original is kept as `accepted_samples.raw.json`):
 
@@ -100,7 +100,7 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
 - The configs in `experiments/` expand to the configs of the runs reported in the paper, for every arm, split and seed. Only the paths differ.
 - On the original runs, the analysis scripts give the numbers and figures of the paper exactly.
 - Rerunning this repository with the pinned software gives the same BloodMNIST images and split files. ResNet50 training is bit-identical to the runs of the paper. Two parts are not bit-reproducible, because of mixed precision and nondeterministic cuDNN kernels. The first is the diffusion model training: a rerun of the BloodMNIST generator for one split kept 398 of the 400 pool images. The second is InceptionV3 when its Mixed blocks are trained: the results are close but not identical.
-- The in-house pool of the paper came from an earlier run of the same generation procedure. A new run gives a different pool. The paper repeats the in-house ResNet50 experiments with such a regenerated pool, and the conclusions do not change (Supplementary Table S1). Running `generation-inhouse` gives such a regenerated pool, so the arms `ft-layer4__d1` to `ft-layer4__d4` of `inhouse-resnet50` then repeat that experiment.
+- The in-house pool of the main results comes from `generation-inhouse` as released, whose generator is trained with flips and rotations by multiples of 90°, as for BloodMNIST. The diffusion model training is not bit-reproducible, so a new run gives a different pool. Supplementary Table S1 repeats the in-house ResNet50 experiments with two pools whose generator was trained with horizontal flips and rotations of up to 15° instead (an earlier pool and a regenerated one), and the conclusions do not change. To make such a pool, set `data.augmentation` in `experiments/generation-inhouse/configs/base-adm-train.yaml` to `vertical_flip: false`, `rotate90: false`, and `rotation_degrees: 15`. The arms `ft-layer4__d1` to `ft-layer4__d4` of `inhouse-resnet50` then repeat that experiment.
 
 ## License
 

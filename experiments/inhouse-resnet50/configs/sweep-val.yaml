@@ -19,7 +19,6 @@ axes:
     ft-layer4__focal: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__focal/seed{seed}/checkpoints/best_model.pth'}
     ft-layer4__cb: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__cb/seed{seed}/checkpoints/best_model.pth'}
     ft-layer4__cbfocal: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__cbfocal/seed{seed}/checkpoints/best_model.pth'}
-    ft-layer4__tstr: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__tstr/seed{seed}/checkpoints/best_model.pth'}
     ft-head__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-head__us/seed{seed}/checkpoints/best_model.pth'}
     ft-full__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-full__us/seed{seed}/checkpoints/best_model.pth'}
     ft-layer4__aug-us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__aug-us/seed{seed}/checkpoints/best_model.pth'}

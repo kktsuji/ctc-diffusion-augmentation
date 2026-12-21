@@ -15,4 +15,3 @@ axes:
     ft-head__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-head__us/seed{seed}/checkpoints/best_model.pth'}
     ft-full__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-full__us/seed{seed}/checkpoints/best_model.pth'}
     ft-stage4__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-stage4__us/seed{seed}/checkpoints/best_model.pth'}
-    ft-stage4__tstr: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-stage4__tstr/seed{seed}/checkpoints/best_model.pth'}
