@@ -1,4 +1,4 @@
-"""Supplementary Table S5: the BloodMNIST budget sweep, per level N.
+"""Supplementary Table S6: the BloodMNIST budget sweep, per level N.
 
 Reads experiments/bloodmnist-budget/runs/split{N}/budget/n{N}-<arm>/seed{S}/reports/evaluation.json (the
 fixed test set; the level N is the split index) and writes, per level, the mean and SD of every arm and the

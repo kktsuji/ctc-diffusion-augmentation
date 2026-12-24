@@ -19,14 +19,14 @@ The study fine-tunes a pretrained diffusion model (ADM, ImageNet 64 x 64) on the
 | Experiment                                                                                 | Paper                                                                                  |
 | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | `generation-inhouse`, `generation-bloodmnist`                                              | Diffusion model fine-tuning, generation (500 images per split), selection (best 80%)   |
-| `inhouse-resnet50`, `inhouse-inceptionv3`, `bloodmnist-resnet50`, `bloodmnist-inceptionv3` | Main results: Figs. 2, 4 and 5, Table 2, Supplementary Tables S1 to S4                 |
+| `inhouse-resnet50`, `inhouse-inceptionv3`, `bloodmnist-resnet50`, `bloodmnist-inceptionv3` | Main results: Figs. 2, 4 and 5, Table 2, Supplementary Tables S1 to S5                 |
 | `inhouse-swin-t`                                                                           | Swin-T in Figs. 2 and 5                                                                |
 | `*__usadd-d1` to `*__usadd-d3` arms                                                        | Upsampling that adds as many duplicated positive images as d1 to d3 add synthetic ones |
 | `ft-full__d4` arms                                                                         | Synthetic images (d4) when all layers are trained (learning rate 1e-5)                 |
 | `*__rand-d4` arms (ResNet50)                                                               | d4 with 300 of the 500 generated images drawn at random instead of the best 300        |
 | `inhouse-resnet50` (arms `ft-layer4__aug-*`)                                               | Strong augmentation                                                                    |
 | `*__tstr` arms                                                                             | Classifiers whose only positive training images are synthetic                          |
-| `bloodmnist-budget`                                                                        | Number of real images, N = 64 to 512 (Supplementary Table S5)                          |
+| `bloodmnist-budget`                                                                        | Number of real images, N = 64 to 512 (Supplementary Table S6)                          |
 
 Arm names give the transfer depth and the class balancing or synthetic condition. For example, `ft-layer4__us` trains layer4 of ResNet50 with upsampling, and `ft-layer4__d2` adds synthetic images at the second amount: d1 to d4 add the best 36, 72, 144 and 300 pool images, about 0.5, 1 and 2 times the 71 or 72 real positive training images, and the amount that balances the two classes. The synthetic arms use no other class balancing. `ft-layer4__usadd-d2` instead adds 72 duplicated real positive images (`data.balancing.upsampling.add_samples`). `baseline__us` is full fine-tuning at a learning rate of 1e-3. `ft-head__us` trains only the head (learning rate 1e-3), and `ft-full__us` trains all layers (1e-5). The reference depth uses 1e-4.
 
@@ -101,11 +101,11 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
 4. Analyses (results go to `results/`):
 
    ```bash
-   python -m scripts.analysis.comparisons    # equivalence.csv (Table 2, S1, S2), decomposition.csv (S4), arm_means.csv (S3)
+   python -m scripts.analysis.comparisons    # equivalence.csv (Table 2, S1, S2), decomposition.csv (S5), arm_means.csv (S3)
    python -m scripts.analysis.figures        # Figs. 2, 4 and 5 from decomposition.csv
    python -m scripts.analysis.novelty        # distances of the synthetic images, Fig. 3
-   python -m scripts.analysis.budget_trend   # Supplementary Table S5
-   python -m scripts.analysis.additional_checks   # additional_checks.csv (the supplementary table of additional checks)
+   python -m scripts.analysis.budget_trend   # Supplementary Table S6
+   python -m scripts.analysis.additional_checks   # additional_checks.csv (S4)
    ```
 
 ## Reproducibility

@@ -1,4 +1,4 @@
-"""Paired comparisons of the paper (Table 2, Supplementary Tables S1 to S4, Figs. 2, 4 and 5) from the finished runs.
+"""Paired comparisons of the paper (Table 2, Supplementary Tables S1 to S3 and S5, Figs. 2, 4 and 5) from the finished runs.
 
 Reads experiments/<experiment>/runs/split{N}/test/<arm>/seed{S}/reports/{evaluation.json,predictions_test.npz}.
 The split is the unit: the five seeds are averaged per split. For each comparison (treatment - reference,

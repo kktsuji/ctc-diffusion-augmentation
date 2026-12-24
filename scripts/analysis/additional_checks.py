@@ -1,4 +1,4 @@
-"""Additional checks of the paper: three comparisons that address its limitations.
+"""Supplementary Table S4: three additional checks that address limitations of the paper.
 
   A  synthetic dK - upsampling that adds as many duplicated positives (`*__usadd-dK`), K = 1 to 3, and that
      upsampling - upsampling to balance the classes, at the same depth, for all five cells
