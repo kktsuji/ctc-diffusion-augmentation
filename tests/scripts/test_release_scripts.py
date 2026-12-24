@@ -134,3 +134,56 @@ def test_budget_load_strips_level_prefix(tmp_path):
     assert set(data) == {64}
     assert set(data[64]) == {"ft-layer34__us", "ft-layer34__d1x"}
     assert set(data[64]["ft-layer34__us"]) == {0}
+
+
+def _run_random(cwd: Path, *args: str) -> subprocess.CompletedProcess:
+    root = Path(__file__).resolve().parents[2]
+    return subprocess.run(
+        [sys.executable, "-m", "scripts.build_random_pool", *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        env={"PYTHONPATH": str(root)},
+    )
+
+
+@pytest.mark.unit
+def test_build_random_pool_draw_is_fixed_and_skips_grid(tmp_path):
+    gen = tmp_path / "gen"
+    gen.mkdir()
+    for i in range(20):
+        (gen / f"sample_{i:04d}.png").write_bytes(bytes([i]))
+    (gen / "generated_samples.png").write_bytes(b"grid")
+    out = tmp_path / "pool.json"
+    r = _run_random(
+        tmp_path, "gen", "pool.json", "--split", "3", "--n", "5", "--expect", "20"
+    )
+    assert r.returncode == 0, r.stderr
+    data = json.loads(out.read_text())
+    names = [Path(e["path"]).name for e in data["train"]]
+    from scripts.build_random_pool import draw
+
+    assert names == [f.name for f in draw(sorted(gen.glob("sample_*.png")), 3, 5)]
+    assert len(set(names)) == 5 and "generated_samples.png" not in names
+    assert all(e["path"].startswith("gen/") and e["label"] == 1 for e in data["train"])
+    assert data["metadata"]["seed"] == "random-select-split3"
+
+
+@pytest.mark.unit
+def test_build_random_pool_rejects_wrong_count(tmp_path):
+    (tmp_path / "gen").mkdir()
+    (tmp_path / "gen" / "sample_0000.png").write_bytes(b"x")
+    r = _run_random(
+        tmp_path, "gen", "pool.json", "--split", "0", "--n", "1", "--expect", "2"
+    )
+    assert r.returncode != 0
+
+
+@pytest.mark.unit
+def test_additional_checks_covers_every_cell():
+    from scripts.analysis.additional_checks import comparisons
+
+    c = comparisons()
+    fam = {f: sum(x["family"] == f for x in c) for f in "ABC"}
+    assert fam == {"A": 30, "B": 5, "C": 4}
+    assert {x["treat"][1] for x in c if x["family"] == "B"} == {"ft-full__d4"}

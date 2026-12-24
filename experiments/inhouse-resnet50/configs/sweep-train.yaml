@@ -38,3 +38,7 @@ axes:
     ft-layer4__aug-d4: {data.augmentation.vertical_flip: true, data.augmentation.rotate90: true, data.augmentation.color_jitter.enabled: true, data.augmentation.color_jitter.saturation: 0.0, data.augmentation.color_jitter.hue: 0.0,
       data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/accepted_samples.json', data.synthetic_augmentation.limit.mode: max_samples,
       data.synthetic_augmentation.limit.max_samples: 300}
+    ft-full__d4: {model.initialization.freeze_backbone: false, model.initialization.trainable_layers: null, data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/accepted_samples.json',
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 300, training.optimizer.learning_rate: 1.0e-05}
+    ft-layer4__rand-d4: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/random_samples.json',
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 300}

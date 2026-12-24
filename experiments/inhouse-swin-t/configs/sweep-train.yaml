@@ -25,3 +25,8 @@ axes:
       data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 300}
     ft-stage4__tstr: {data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/accepted_samples.json',
       data.synthetic_augmentation.mode: replace_minority, data.synthetic_augmentation.replace_class: 1}
+    ft-stage4__usadd-d1: {data.balancing.upsampling.target_ratio: null, data.balancing.upsampling.add_samples: 36}
+    ft-stage4__usadd-d2: {data.balancing.upsampling.target_ratio: null, data.balancing.upsampling.add_samples: 72}
+    ft-stage4__usadd-d3: {data.balancing.upsampling.target_ratio: null, data.balancing.upsampling.add_samples: 144}
+    ft-full__d4: {model.initialization.freeze_backbone: false, model.initialization.trainable_layers: null, data.balancing.upsampling.enabled: false, data.synthetic_augmentation.enabled: true, data.synthetic_augmentation.split_file: '../generation-inhouse/pools/split{split}/accepted_samples.json',
+      data.synthetic_augmentation.limit.mode: max_samples, data.synthetic_augmentation.limit.max_samples: 300, training.optimizer.learning_rate: 1.0e-05}

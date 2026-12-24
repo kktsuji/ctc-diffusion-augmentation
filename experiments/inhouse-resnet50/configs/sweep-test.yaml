@@ -31,3 +31,5 @@ axes:
     ft-full__us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-full__us/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
     ft-layer4__aug-us: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__aug-us/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
     ft-layer4__aug-d4: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__aug-d4/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
+    ft-full__d4: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-full__d4/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}
+    ft-layer4__rand-d4: {mode: evaluate, evaluation.checkpoint: 'runs/split{split}/train/train-ft-layer4__rand-d4/seed{seed}/checkpoints/best_model.pth', evaluation.split: test}

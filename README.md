@@ -14,13 +14,16 @@ The study fine-tunes a pretrained diffusion model (ADM, ImageNet 64 x 64) on the
 | `scripts/analysis/`                               | Analyses for the tables and figures of the paper.                                      |
 | `scripts/prepare_bloodmnist*.py`, `configs/data/` | Data preparation.                                                                      |
 | `scripts/build_pool.py`                           | Turns a sample selection into the pool of synthetic images the classifiers read.       |
+| `scripts/build_random_pool.py`                    | Draws the synthetic images of the random-selection arms (`*__rand-d4`).                |
 
 | Experiment                                                                                 | Paper                                                                                  |
 | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | `generation-inhouse`, `generation-bloodmnist`                                              | Diffusion model fine-tuning, generation (500 images per split), selection (best 80%)   |
 | `inhouse-resnet50`, `inhouse-inceptionv3`, `bloodmnist-resnet50`, `bloodmnist-inceptionv3` | Main results: Figs. 2, 4 and 5, Table 2, Supplementary Tables S1 to S4                 |
 | `inhouse-swin-t`                                                                           | Swin-T in Figs. 2 and 5                                                                |
-| `inhouse-resnet50`, `bloodmnist-resnet50` (arms `*__usadd-d1` to `*__usadd-d3`)            | Upsampling that adds as many duplicated positive images as d1 to d3 add synthetic ones |
+| `*__usadd-d1` to `*__usadd-d3` arms                                                        | Upsampling that adds as many duplicated positive images as d1 to d3 add synthetic ones |
+| `ft-full__d4` arms                                                                         | Synthetic images (d4) when all layers are trained (learning rate 1e-5)                 |
+| `*__rand-d4` arms (ResNet50)                                                               | d4 with 300 of the 500 generated images drawn at random instead of the best 300        |
 | `inhouse-resnet50` (arms `ft-layer4__aug-*`)                                               | Strong augmentation                                                                    |
 | `*__tstr` arms                                                                             | Classifiers whose only positive training images are synthetic                          |
 | `bloodmnist-budget`                                                                        | Number of real images, N = 64 to 512 (Supplementary Table S5)                          |
@@ -67,6 +70,15 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
    done
    ```
 
+   The random-selection arms read a second pool per split, drawn from the same generated images:
+
+   ```bash
+   for n in $(seq 0 9); do
+     python -m scripts.build_random_pool $E/runs/split$n/adm-generate/generate-adm/seed0/generated \
+       $E/pools/split$n/random_samples.json --split $n --expect 500
+   done
+   ```
+
 2. Train and evaluate the classifiers:
 
    ```bash
@@ -75,7 +87,7 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
    done
    ```
 
-   `--only ARM` restricts a sweep to the arms whose name contains `ARM`. `sweep-val.yaml` scores the validation set. The results of the paper do not use it, and the arms with synthetic images (d1 to d4, `*__aug-d4`, `*__tstr`) and `*__usadd-*` have no validation run.
+   `--only ARM` restricts a sweep to the arms whose name contains `ARM`. `sweep-val.yaml` scores the validation set. The results of the paper do not use it, and the arms with synthetic images (d1 to d4, `*__aug-d4`, `*__tstr`, `ft-full__d4`, `*__rand-d4`) and `*__usadd-*` have no validation run.
 
 3. For the budget experiment, run its sweeps per level N (64, 128, 256, 512) in the order `adm-train`, `adm-generate`, `adm-select`, then the pool, then `cls-train`, `cls-eval-test`, `cls-eval-val`. The pool replaces the selection file in place (the original is kept as `accepted_samples.raw.json`):
 
@@ -93,6 +105,7 @@ Each stage is one sweep. A run whose completion marker exists is skipped, so an 
    python -m scripts.analysis.figures        # Figs. 2, 4 and 5 from decomposition.csv
    python -m scripts.analysis.novelty        # distances of the synthetic images, Fig. 3
    python -m scripts.analysis.budget_trend   # Supplementary Table S5
+   python -m scripts.analysis.additional_checks   # additional_checks.csv (the supplementary table of additional checks)
    ```
 
 ## Reproducibility
